@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --neutral-dark: #1f2937;
+            --neutral-light: #f9fafb;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .game-time {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .league-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .teams-matchup {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .team {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .team-name {
+            font-weight: 600;
+            color: var(--neutral-dark);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .vs-divider {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .prediction-section {
+            background: var(--neutral-light);
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-title {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .odds-display {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .odd-item {
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .odd-item:hover {
+            border-color: var(--primary);
+        }
+
+        .odd-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .odd-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .confidence-bar {
+            margin-top: 15px;
+        }
+
+        .confidence-label {
+            font-size: 0.85rem;
+            color: #6b7280;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #764ba2);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+        }
+
+        .action-button:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .odds-display {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚽ Football Predictor</h1>
+            <p>AI-Powered Game Outcome Predictions</p>
+        </header>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">All Games</button>
+            <button class="filter-btn" data-filter="today">Today</button>
+            <button class="filter-btn" data-filter="weekend">This Weekend</button>
+            <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+        </div>
+
+        <div id="games-container" class="games-grid">
+            <div class="loading">
+                <span class="spinner"></span>Loading predictions...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const LEAGUE_COLORS = {
+            'PL': '#3B0764',
+            'La Liga': '#E31D23',
+            'Serie A': '#003DA5',
+            'Bundesliga': '#D00000',
+            'Ligue 1': '#004687'
+        };
+
+        const mockGames = [
+            {
+                id: 1,
+                homeTeam: 'Manchester City',
+                awayTeam: 'Liverpool',
+                league: 'PL',
+                time: '2026-03-15 15:00',
+                prediction: { home: 52, draw: 25, away: 23 },
+                confidence: 78,
+                status: 'upcoming'
+            },
+            {
+                id: 2,
+                homeTeam: 'Real Madrid',
+                awayTeam: 'Barcelona',
+                league: 'La Liga',
+                time: '2026-03-16 20:00',
+                prediction: { home: 48, draw: 28, away: 24 },
+                confidence: 82,
+                status: 'upcoming'
+            },
+            {
+                id: 3,
+                homeTeam: 'Bayern Munich',
+                awayTeam: 'Borussia Dortmund',
+                league: 'Bundesliga',
+                time: '2026-03-14 18:30',
+                prediction: { home: 65, draw: 20, away: 15 },
+                confidence: 85,
+                status: 'today'
+            },
+            {
+                id: 4,
+                homeTeam: 'AC Milan',
+                awayTeam: 'Inter Milan',
+                league: 'Serie A',
+                time: '2026-03-15 19:45',
+                prediction: { home: 42, draw: 32, away: 26 },
+                confidence: 76,
+                status: 'upcoming'
+            },
+            {
+                id: 5,
+                homeTeam: 'PSG',
+                awayTeam: 'Marseille',
+                league: 'Ligue 1',
+                time: '2026-03-14 20:00',
+                prediction: { home: 71, draw: 18, away: 11 },
+                confidence: 88,
+                status: 'today'
+            },
+            {
+                id: 6,
+                homeTeam: 'Arsenal',
+                awayTeam: 'Chelsea',
+                league: 'PL',
+                time: '2026-03-16 17:30',
+                prediction: { home: 45, draw: 30, away: 25 },
+                confidence: 74,
+                status: 'upcoming'
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            return `${days[date.getDay()]} ${months[date.getMonth()]} ${date.getDate()} • ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function getTeamInitials(teamName) {
+            return teamName.split(' ').map(word => word[0]).join('').substring(0, 2).toUpperCase();
+        }
+
+        function renderGameCard(game) {
+            const prediction = game.prediction;
+            const maxPrediction = Math.max(prediction.home, prediction.draw, prediction.away);
+            const predictedWinner = maxPrediction === prediction.home ? 'home' : maxPrediction === prediction.draw ? 'draw' : 'away';
+
+            return `
+                <div class="game-card">
+                    <div class="game-header">
+                        <span class="game-time">${formatDate(game.time)}</span>
+                        <span class="league-badge">${game.league}</span>
+                    </div>
+
+                    <div class="teams-matchup">
+                        <div class="team">
+                            <div class="team-logo">${getTeamInitials(game.homeTeam)}</div>
+                            <div class="team-name">${game.homeTeam}</div>
+                        </div>
+                        <div class="vs-divider">vs</div>
+                        <div class="team">
+                            <div class="team-logo">${getTeamInitials(game.awayTeam)}</div>
+                            <div class="team-name">${game.awayTeam}</div>
+                        </div>
+                    </div>
+
+                    <div class="prediction-section">
+                        <div class="prediction-title">Predicted Outcome</div>
+                        <div class="odds-display">
+                            <div class="odd-item ${predictedWinner === 'home' ? 'border-blue-500' : ''}">
+                                <div class="odd-label">Home Win</div>
+                                <div class="odd-value">${prediction.home}%</div>
+                            </div>
+                            <div class="odd-item ${predictedWinner === 'draw' ? 'border-blue-500' : ''}">
+                                <div class="odd-label">Draw</div>
+                                <div class="odd-value">${prediction.draw}%</div>
+                            </div>
+                            <div class="odd-item ${predictedWinner === 'away' ? 'border-blue-500' : ''}">
+                                <div class="odd-label">Away Win</div>
+                                <div class="odd-value">${prediction.away}%</div>
+                            </div>
+                        </div>
+
+                        <div class="confidence-bar">
+                            <div class="confidence-label">
+                                <span>Model Confidence</span>
+                                <span>${game.confidence}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${game.confidence}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="action-button">View Analysis</button>
+                </div>
+            `;
+        }
+
+        function filterGames(filter) {
+            if (filter === 'all') return mockGames;
+            return mockGames.filter(game => game.status === filter);
+        }
+
+        function renderGames(filter) {
+            const container = document.getElementById('games-container');
+            const filteredGames = filterGames(filter);
+
+            if (filteredGames.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h2>No games found</h2>
+                        <p>Check back later for more predictions</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredGames.map(game => renderGameCard(game)).join('');
+        }
+
+        // Event listeners for filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentFilter = e.target.dataset.filter;
+                renderGames(currentFilter);
+            });
+        });
+
+        // Initial render
+        setTimeout(() => {
+            renderGames('all');
+        }, 500);
+    </script>
+</body>
+</html>
